@@ -51,9 +51,9 @@ function generateClassCode($length = 6) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
-    $program_id = $_POST['program_id'] ?: null;
+    $program_id = !empty($_POST['program_id']) ? (int)$_POST['program_id'] : null;
     $department_id = (int)($_POST['department_id'] ?? 0);
-    $section_id = $_POST['section_id'] ?: null;
+    $section_id = !empty($_POST['section_id']) ? (int)$_POST['section_id'] : null;
     $academic_year_id = (int)($_POST['academic_year_id'] ?? 0);
     $year_level = trim($_POST['year_level'] ?? '');
     $semester = trim($_POST['semester'] ?? '');
