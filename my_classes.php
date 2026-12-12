@@ -725,9 +725,6 @@ include 'includes/sidebar.php';
                                     <a href="subjects/view.php?id=<?php echo $class['id']; ?>" class="action-btn-sm btn-view">
                                         <i class="fas fa-eye me-1"></i> View
                                     </a>
-                                    <a href="instructor/analytics.php?subject_id=<?php echo (int)$class['id']; ?>" class="action-btn-sm btn-primary">
-                                        <i class="fas fa-chart-line me-1"></i> Monitor
-                                    </a>
                                     <?php if (!empty($class['meeting_link'])): ?>
                                         <a href="virtual_class.php?id=<?php echo $class['id']; ?>" class="action-btn-sm btn-primary">
                                             <i class="fas fa-video me-1"></i> Live Class
@@ -793,9 +790,6 @@ include 'includes/sidebar.php';
                                         <td>
                                             <a href="subjects/view.php?id=<?php echo $class['id']; ?>" class="btn btn-sm btn-outline-primary">
                                                 <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="instructor/analytics.php?subject_id=<?php echo (int)$class['id']; ?>" class="btn btn-sm btn-outline-success ms-1" title="Monitor class performance">
-                                                <i class="fas fa-chart-line"></i> Monitor
                                             </a>
                                             <?php if ((int)$class['pending_enrollment_requests'] > 0): ?>
                                                 <a href="my_class_details.php?id=<?php echo $class['id']; ?>" class="btn btn-sm btn-warning ms-1" title="Review enrollment requests">
