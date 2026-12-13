@@ -135,8 +135,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // Step 3: Quiz Assignment & Publishing
     elseif ($current_step == 3 && isset($_POST['create_quiz'])) {
-        if (!isset($_SESSION['quiz_form']['subject_id'])) {
-            $error = 'Session data lost. Please start over.';
+        $sessionQuizTitle = $_SESSION['quiz_form']['title'] ?? null;
+        if (
+            !isset($_SESSION['quiz_form']['subject_id'])
+            || !is_string($sessionQuizTitle)
+            || trim($sessionQuizTitle) === ''
+        ) {
+            $error = 'Quiz information is incomplete. Please enter a quiz title and try again.';
             $current_step = 1;
         } else {
             try {
