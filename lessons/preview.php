@@ -38,9 +38,13 @@ $previewable = [
     'jpg' => true,
     'jpeg' => true,
     'gif' => true,
+    'webp' => true,
     'txt' => true,
     'csv' => true,
     'mp4' => true,
+    'webm' => true,
+    'mp3' => true,
+    'wav' => true,
 ];
 
 $canPreview = isset($previewable[$extension]);
@@ -50,9 +54,13 @@ $mime_types = [
     'jpg' => 'image/jpeg',
     'jpeg' => 'image/jpeg',
     'gif' => 'image/gif',
+    'webp' => 'image/webp',
     'txt' => 'text/plain',
     'csv' => 'text/csv',
     'mp4' => 'video/mp4',
+    'webm' => 'video/webm',
+    'mp3' => 'audio/mpeg',
+    'wav' => 'audio/wav',
 ];
 $mime_type = $mime_types[$extension] ?? 'application/octet-stream';
 
@@ -76,12 +84,17 @@ include '../includes/sidebar.php';
                 </div>
                 <div class="card-body">
                     <?php if ($canPreview): ?>
-                        <?php if ($extension === 'mp4'): ?>
+                        <?php if (in_array($extension, ['mp4', 'webm'], true)): ?>
                             <video controls style="width: 100%; max-height: 600px;">
                                 <source src="attachment.php?id=<?php echo $attachment['id']; ?>" type="<?php echo $mime_type; ?>">
                                 Your browser does not support video playback.
                             </video>
-                        <?php elseif (in_array($extension, ['png', 'jpg', 'jpeg', 'gif'])): ?>
+                        <?php elseif (in_array($extension, ['mp3', 'wav'], true)): ?>
+                            <audio controls style="width: 100%;">
+                                <source src="attachment.php?id=<?php echo $attachment['id']; ?>" type="<?php echo $mime_type; ?>">
+                                Your browser does not support audio playback.
+                            </audio>
+                        <?php elseif (in_array($extension, ['png', 'jpg', 'jpeg', 'gif', 'webp'], true)): ?>
                             <div class="text-center">
                                 <img src="attachment.php?id=<?php echo $attachment['id']; ?>" alt="<?php echo htmlspecialchars($attachment['file_name']); ?>" class="img-fluid rounded">
                             </div>
@@ -97,7 +110,7 @@ include '../includes/sidebar.php';
                     <?php endif; ?>
 
                     <div class="mt-4 d-flex flex-column flex-sm-row gap-2">
-                        <button type="button" onclick="openLmsFileViewer('../<?php echo htmlspecialchars($attachment['file_path']); ?>', '<?php echo addslashes($attachment['file_name']); ?>', '<?php echo htmlspecialchars($extension); ?>'); return false;" class="btn btn-primary">
+                        <button type="button" onclick="openLmsFileViewer(<?php echo htmlspecialchars(json_encode('attachment.php?id=' . (int)$attachment['id']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($attachment['file_name']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($extension), ENT_QUOTES, 'UTF-8'); ?>); return false;" class="btn btn-primary">
                             <i class="fas fa-eye me-1"></i> View in File Viewer Panel
                         </button>
                         <?php if ($canPreview): ?>
@@ -105,7 +118,7 @@ include '../includes/sidebar.php';
                                 <i class="fas fa-external-link-alt me-1"></i> Direct Link
                             </a>
                         <?php endif; ?>
-                        <a href="../<?php echo htmlspecialchars($attachment['file_path']); ?>" class="btn btn-outline-secondary" download>
+                        <a href="attachment.php?id=<?php echo (int)$attachment['id']; ?>&amp;download=1" class="btn btn-outline-secondary">
                             <i class="fas fa-download me-1"></i> Download
                         </a>
                     </div>

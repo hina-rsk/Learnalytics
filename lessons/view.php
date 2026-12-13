@@ -121,10 +121,10 @@ include '../includes/sidebar.php';
                                             </small>
                                         </div>
                                         <div class="d-flex gap-2">
-                                            <button type="button" onclick="openLmsFileViewer('../<?php echo htmlspecialchars($attachment['file_path']); ?>', '<?php echo addslashes($attachment['file_name']); ?>', '<?php echo htmlspecialchars($attachment['file_type']); ?>'); return false;" class="btn btn-primary btn-sm">
+                                            <a href="preview.php?id=<?php echo (int)$attachment['id']; ?>" class="btn btn-primary btn-sm">
                                                 <i class="fas fa-eye me-1"></i> View
-                                            </button>
-                                            <a href="../<?php echo htmlspecialchars($attachment['file_path']); ?>" class="btn btn-outline-primary btn-sm" download>
+                                            </a>
+                                            <a href="attachment.php?id=<?php echo (int)$attachment['id']; ?>&amp;download=1" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-download me-1"></i> Download
                                             </a>
                                         </div>

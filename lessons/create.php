@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../config/database.php';
+require_once __DIR__ . '/upload_helpers.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'instructor' && $_SESSION['user_role'] !== 'admin') {
     header("Location: ../auth/login.php");
@@ -18,57 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_lesson'])) {
     $content = $_POST['content'];
     $subject_id = $_POST['subject_id'];
     $video_url = $_POST['video_url'] ?? NULL;
-    $file_paths = [];
-
-    // Handle multiple file uploads
-    if (!empty($_FILES['lesson_files']['name'][0])) {
-        $allowed_extensions = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'mp4', 'txt', 'xlsx', 'zip'];
-        $upload_dir = '../uploads/lessons/';
-        $max_file_size = 50 * 1024 * 1024; // 50MB limit
-
-        foreach ($_FILES['lesson_files']['name'] as $key => $file_name) {
-            if (empty($file_name)) continue;
-
-            $file_tmp = $_FILES['lesson_files']['tmp_name'][$key];
-            $file_error = $_FILES['lesson_files']['error'][$key];
-            $file_size = $_FILES['lesson_files']['size'][$key];
-
-            // Validate file
-            if ($file_error === UPLOAD_ERR_OK) {
-                $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
-
-                if (!in_array($file_ext, $allowed_extensions)) {
-                    $error = 'Invalid file type for "' . $file_name . '". Allowed types: ' . implode(', ', $allowed_extensions);
-                    break;
-                } elseif ($file_size > $max_file_size) {
-                    $error = 'File "' . $file_name . '" exceeds 50MB limit.';
-                    break;
-                } else {
-                    // Generate unique filename
-                    $unique_name = time() . '_' . uniqid() . '_' . $key . '.' . $file_ext;
-                    $upload_path = $upload_dir . $unique_name;
-
-                    if (move_uploaded_file($file_tmp, $upload_path)) {
-                        $file_paths[] = [
-                            'original_name' => $file_name,
-                            'path' => 'uploads/lessons/' . $unique_name,
-                            'size' => $file_size,
-                            'type' => $file_ext
-                        ];
-                    } else {
-                        $error = 'Failed to upload file "' . $file_name . '". Please try again.';
-                        break;
-                    }
-                }
-            } elseif ($file_error !== UPLOAD_ERR_NO_FILE) {
-                $error = 'Upload error for file "' . $file_name . '": ' . $file_error;
-                break;
-            }
-        }
+    try {
+        $file_paths = storeLessonUploads($_FILES['lesson_files'] ?? []);
+    } catch (RuntimeException $e) {
+        $error = $e->getMessage();
     }
 
     if (!$error) {
         try {
+            $pdo->beginTransaction();
             // Insert lesson
             $stmt = $pdo->prepare("INSERT INTO lessons (subject_id, title, topic, content, video_url) VALUES (?, ?, ?, ?, ?)");
             $stmt->execute([$subject_id, $title, $topic, $content, $video_url]);
@@ -82,9 +41,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_lesson'])) {
                 }
             }
 
+            $pdo->commit();
             header("Location: index.php");
             exit;
         } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            foreach ($file_paths as $file) {
+                if (is_file(dirname(__DIR__) . '/' . $file['path']) && !unlink(dirname(__DIR__) . '/' . $file['path'])) {
+                    error_log('Unable to remove lesson upload after database failure: ' . $file['path']);
+                }
+            }
             $error = 'Error creating lesson: ' . $e->getMessage();
         }
     }
@@ -161,8 +129,8 @@ include '../includes/sidebar.php';
                         </div>
                         <div class="mb-3">
                             <label class="form-label" style="color: #1e3a8a;">Upload Files (Optional)</label>
-                            <input type="file" name="lesson_files[]" class="form-control" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.mp4,.txt,.xlsx,.zip" style="border-color: #2563eb;">
-                            <div class="form-text">Allowed formats: PDF, DOC, DOCX, PPT, PPTX, MP4, TXT, XLSX, ZIP. Max size per file: 50MB. You can select multiple files.</div>
+                            <input type="file" name="lesson_files[]" class="form-control" multiple style="border-color: #2563eb;">
+                            <div class="form-text">Any file format is accepted. Max size per file: 50MB. You can select multiple files.</div>
                         </div>
                         <div class="d-flex gap-2">
                             <button type="submit" name="create_lesson" class="btn" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1e3a8a; border: none; font-weight: 600;">Create Lesson</button>

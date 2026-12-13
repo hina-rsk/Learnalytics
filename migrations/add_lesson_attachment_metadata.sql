@@ -1,0 +1,3 @@
+ALTER TABLE lesson_attachments
+    ADD COLUMN file_size BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    ADD COLUMN file_type VARCHAR(50) NOT NULL DEFAULT '';

@@ -5,6 +5,7 @@ uploads/student_profiles/*
 uploads/submissions/*
 !uploads/.htaccess
 !uploads/index.php
+!uploads/lessons/.htaccess
 
 # Debug/test files with credentials
 dbtest.php

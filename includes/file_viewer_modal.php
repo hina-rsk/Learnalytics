@@ -304,7 +304,8 @@
 
         // Convert path to serve_file.php proxy if relative path
         let proxyUrl = fileUrl;
-        if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://') && !fileUrl.startsWith('/tools/serve_file.php') && !fileUrl.includes('serve_file.php')) {
+        const isLessonAttachment = fileUrl.startsWith('attachment.php?');
+        if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://') && !fileUrl.startsWith('/tools/serve_file.php') && !fileUrl.includes('serve_file.php') && !isLessonAttachment) {
             // Remove leading slashes or ../
             let cleanPath = fileUrl.replace(/^(\.\.\/)+/, '').replace(/^\//, '');
             proxyUrl = '../tools/serve_file.php?file=' + encodeURIComponent(cleanPath);
@@ -391,7 +392,7 @@
         else if (['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'].includes(ext)) {
             document.getElementById('lmsOfficeArea').style.display = 'block';
             // Google Docs Viewer URL (works if site is public, else iframe displays fallback message)
-            const absoluteUrl = window.location.origin + '/' + proxyUrl.replace(/^\.\.\//, '');
+            const absoluteUrl = new URL(proxyUrl, window.location.href).href;
             const gdriveUrl = 'https://docs.google.com/gview?url=' + encodeURIComponent(absoluteUrl) + '&embedded=true';
             document.getElementById('lmsOfficeIframe').src = gdriveUrl;
         }

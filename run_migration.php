@@ -160,9 +160,17 @@ try {
         lesson_id INT NOT NULL,
         file_name VARCHAR(255) NOT NULL,
         file_path VARCHAR(255) NOT NULL,
+        file_size BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        file_type VARCHAR(50) NOT NULL DEFAULT '',
         uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
     )");
+    if (!$pdo->query("SHOW COLUMNS FROM lesson_attachments LIKE 'file_size'")->fetch()) {
+        $pdo->exec("ALTER TABLE lesson_attachments ADD COLUMN file_size BIGINT UNSIGNED NOT NULL DEFAULT 0");
+    }
+    if (!$pdo->query("SHOW COLUMNS FROM lesson_attachments LIKE 'file_type'")->fetch()) {
+        $pdo->exec("ALTER TABLE lesson_attachments ADD COLUMN file_type VARCHAR(50) NOT NULL DEFAULT ''");
+    }
     echo "[OK] Created lesson_attachments table.\n";
 } catch (Exception $e) {
     echo "[ERROR] lesson_attachments: " . $e->getMessage() . "\n";
