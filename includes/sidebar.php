@@ -46,7 +46,7 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?php echo (strpos($_SERVER['PHP_SELF'], '/exams/') !== false) ? 'active' : ''; ?>" href="<?php echo $baseUrl; ?>/exams/index.php">
-                        <i class="fas fa-clipboard-list"></i> <span>Exam Records</span>
+                        <i class="fas fa-clipboard-list"></i> <span>Exam Records &amp; MPS Analytics</span>
                     </a>
                 </li>
             <?php endif; ?>
