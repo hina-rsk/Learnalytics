@@ -113,11 +113,9 @@ include '../includes/sidebar.php';
                         <button type="button" onclick="openLmsFileViewer(<?php echo htmlspecialchars(json_encode('attachment.php?id=' . (int)$attachment['id']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($attachment['file_name']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($extension), ENT_QUOTES, 'UTF-8'); ?>); return false;" class="btn btn-primary">
                             <i class="fas fa-eye me-1"></i> View in File Viewer Panel
                         </button>
-                        <?php if ($canPreview): ?>
-                            <a href="attachment.php?id=<?php echo $attachment['id']; ?>" class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer">
-                                <i class="fas fa-external-link-alt me-1"></i> Direct Link
-                            </a>
-                        <?php endif; ?>
+                        <a href="attachment.php?id=<?php echo (int)$attachment['id']; ?>" class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-external-link-alt me-1"></i> Open in Browser
+                        </a>
                         <a href="attachment.php?id=<?php echo (int)$attachment['id']; ?>&amp;download=1" class="btn btn-outline-secondary">
                             <i class="fas fa-download me-1"></i> Download
                         </a>

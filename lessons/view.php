@@ -124,6 +124,9 @@ include '../includes/sidebar.php';
                                             <a href="preview.php?id=<?php echo (int)$attachment['id']; ?>" class="btn btn-primary btn-sm">
                                                 <i class="fas fa-eye me-1"></i> View
                                             </a>
+                                            <a href="attachment.php?id=<?php echo (int)$attachment['id']; ?>" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer">
+                                                <i class="fas fa-external-link-alt me-1"></i> Open
+                                            </a>
                                             <a href="attachment.php?id=<?php echo (int)$attachment['id']; ?>&amp;download=1" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-download me-1"></i> Download
                                             </a>
