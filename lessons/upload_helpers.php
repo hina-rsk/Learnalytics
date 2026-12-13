@@ -24,6 +24,9 @@ function storeLessonUploads(array $files): array
             $originalName = basename(str_replace('\\', '/', (string)$name));
             $fileError = (int)($files['error'][$key] ?? UPLOAD_ERR_NO_FILE);
             if ($fileError !== UPLOAD_ERR_OK) {
+                if ($fileError === UPLOAD_ERR_INI_SIZE || $fileError === UPLOAD_ERR_FORM_SIZE) {
+                    throw new RuntimeException('File "' . $originalName . '" exceeds the 50MB upload limit.');
+                }
                 throw new RuntimeException('Upload failed for "' . $originalName . '" (error ' . $fileError . ').');
             }
 

@@ -24,6 +24,13 @@ RUN docker-php-ext-install \
     gd \
     zip
 
+# Match PHP's upload limits to the lesson upload policy.
+RUN printf '%s\n' \
+    'upload_max_filesize=50M' \
+    'post_max_size=60M' \
+    'max_input_time=300' \
+    > /usr/local/etc/php/conf.d/uploads.ini
+
 # Set working directory
 WORKDIR /var/www/html
 
